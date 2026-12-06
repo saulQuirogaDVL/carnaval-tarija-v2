@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carnaval en Tarija 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festivo y cercano, la invitación abierta de un amigo que ya armó el plan.
+   IDEA: el programa de fiesta del Carnaval Chapaco, impreso en papel de vino.
+   PICTURE: el valle de Tarija al atardecer, viñedos, torre y serpentinas que cruzan el cielo.
+   COLOUR and TYPE: vino tinto dominante, verde albahaca de apoyo, amarillo sol de acento; Lilita One + Nunito Sans.
+   LAYOUT: portada a todo ancho, días en bloques de mañana/tarde/noche, casas con voto, costos, ideas y marcador. */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#1a0d14);--ink:light-dark(#2a1320,#f8e9ef);--soft:light-dark(#6e5562,#c7aab8);--wine:light-dark(#7a1c3e,#e0648c);--wineD:#5c1230;--alb:light-dark(#2f7d3b,#6fc27a);--sun:#f6b400;--card:light-dark(#ffffff,#26131d);--line:light-dark(#ecd9df,#3d2230);--sky1:light-dark(#ffd36b,#1b1a3d);--sky2:light-dark(#ff8a6b,#4a1f4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);max-width:66ch;margin:.6em 0 0}.nb{white-space:nowrap}.note{font-size:13.5px;color:var(--soft);margin-top:14px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.price{display:inline-block;font-weight:800;font-size:13.5px;color:var(--alb)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--wineD);color:#fff4f7;padding-bottom:0}
+.hero .top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between}
+.hero h1{font-size:clamp(38px,6.2vw,72px);max-width:13ch}
+.hero p{color:#f3cbd8;max-width:52ch;margin:.7em 0 0;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.y{background:var(--sun);color:#3a1a00;border-color:var(--sun)}
+.count{background:var(--sun);color:#3a1a00;border-radius:18px;padding:14px 20px;text-align:center;min-width:220px}
+.count b{display:block;font:400 clamp(40px,5vw,56px)/1 "Lilita One",sans-serif}
+.count small{font-weight:800;font-size:13px}
+.scene{margin-top:28px;height:clamp(220px,36vw,440px);min-height:0;margin-inline:calc(-1*max(5vw,16px))}
+.conf{animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(460px)}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Carnaval Chapaco: tres días de vino, corso y mojazón</h1>
+        <p>Viaje de amigos de La Paz a Tarija para el fin de semana largo de carnaval. La invitación está abierta: mientras más seamos, más barata sale la casa y más grande la fiesta.</p>
+        <div class="chips"><span class="chip">Vie 5 → Mar 9 de febrero 2027</span><span class="chip">2 noches en Tarija</span><span class="chip y">Invitación abierta: ¡súmate!</span></div>
+      </div>
+      <div class="count" aria-live="polite"><small>Faltan para salir</small><b id="days">–</b><small id="daysLbl">días</small></div>
+    </div>
+  </div>
+  <div class="fig scene" aria-hidden="true">
+    <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky1)"/></linearGradient>
+        <pattern id="rows" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="26" height="26" fill="#2f6b35"/><rect width="26" height="9" fill="#3f8a45"/><circle cx="6" cy="4" r="3" fill="#5a1640"/><circle cx="18" cy="5" r="2.6" fill="#6d1d4c"/></pattern>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffc533"/></radialGradient>
+      </defs>
+      <rect width="1200" height="440" fill="url(#sky)"/>
+      <circle cx="860" cy="210" r="92" fill="url(#sunG)" opacity=".95"/>
+      <path d="M0 250 Q140 150 300 210 T620 190 T940 170 T1200 205 V440 H0Z" fill="#8a4a7a" opacity=".55"/>
+      <path d="M0 290 Q180 210 380 262 T760 240 T1200 262 V440 H0Z" fill="#4b6b3e"/>
+      <path d="M0 290 Q180 210 380 262 T760 240 T1200 262" fill="none" stroke="#ffe08a" stroke-width="3" opacity=".5"/>
+      <g transform="translate(640 150)">
+        <rect x="0" y="40" width="44" height="80" fill="#f3e6d4"/><rect x="6" y="10" width="32" height="34" fill="#f8eddc"/>
+        <path d="M2 10 L22 -22 L42 10Z" fill="#c9604a"/><rect x="16" y="20" width="12" height="16" rx="6" fill="#5c1230"/>
+        <rect x="-60" y="80" width="170" height="44" fill="#f3e6d4"/><path d="M-66 82 L25 60 L116 82Z" fill="#c9604a"/>
+        <rect x="14" y="94" width="16" height="30" rx="8" fill="#5c1230"/><rect x="0" y="40" width="44" height="6" fill="#d9c9b2"/>
+      </g>
+      <path d="M0 330 Q300 270 600 318 T1200 300 V440 H0Z" fill="url(#rows)"/>
+      <path d="M0 330 Q300 270 600 318 T1200 300" fill="none" stroke="#9fd18a" stroke-width="3" opacity=".6"/>
+      <path d="M0 395 Q320 350 640 392 T1200 380 V440 H0Z" fill="#1f4d27"/>
+      <g fill="none" stroke-width="7" stroke-linecap="round" opacity=".95">
+        <path d="M-20 60 C150 130 260 10 420 70 S700 140 860 60 S1100 20 1230 90" stroke="#f6b400"/>
+        <path d="M-20 120 C120 70 240 170 400 120 S640 40 780 110 S1060 170 1230 130" stroke="#ff5c8a"/>
+        <path d="M-20 30 C200 70 300 0 520 30 S880 90 1000 30 S1150 0 1230 40" stroke="#57c06a"/>
+      </g>
+      <g id="confetti"></g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.fact b{display:block;font:400 clamp(26px,3vw,34px)/1.1 "Lilita One",sans-serif;color:var(--wine);white-space:nowrap}
+.fact span{color:var(--soft);font-size:14.5px}
+nav.days{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px max(5vw,16px)}
+nav.days a:first-child{margin-left:auto}nav.days a:last-child{margin-right:auto}
+nav.days a{color:var(--ink);text-decoration:none;font-weight:800;font-size:14.5px;padding:9px 14px;border-radius:99px;border:1px solid var(--line);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+nav.days a:hover{background:var(--wine);color:#fff;border-color:var(--wine)}
+@media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}nav.days{position:static}}
+</style>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap facts">
+    <div class="fact"><b id="fTotal">~Bs 2.550</b><span>costo tentativo por persona, con todo</span></div>
+    <div class="fact"><b>16 h</b><span>en bus cama, de noche, ida y vuelta</span></div>
+    <div class="fact"><b>2 fiestas</b><span>el Gran Corso y el Lunes de Barras</span></div>
+    <div class="fact"><b>3 comidas</b><span>en grupo: vino patero, cangrejos y parrillada</span></div>
+  </div>
+</section>
+<nav class="days scroll" aria-label="Secciones"><a href="#viernes">Vie 5</a><a href="#sabado">Sáb 6</a><a href="#domingo">Dom 7</a><a href="#lunes">Lun 8</a><a href="#actividades">Actividades</a><a href="#parrilla">Parrillada</a><a href="#casa">Alojamiento</a><a href="#costos">Costos</a><a href="#llevar">Qué llevar</a><a href="#ideas">Ideas</a><a href="#marcador">Marcador</a></nav>
+
+<style>
+.day{border-top:1px solid var(--line)}
+.dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:22px}
+.dh .tag{font-weight:800;font-size:14px;border-radius:99px;padding:4px 12px;color:#fff;background:var(--alb);white-space:nowrap}
+.dh .tag.w{background:var(--wine)}.dh .tag.s{background:var(--sun);color:#3a1a00}
+.flex{background:color-mix(in srgb,var(--sun) 16%,var(--bg));border-radius:14px;padding:12px 16px;margin:0 0 18px;max-width:75ch}
+.sched{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.sched li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.sched time{font:400 23px/1.1 "Lilita One",sans-serif;color:var(--wine)}
+.sched time small{display:block;font:700 12px/1.25 "Nunito Sans",sans-serif;color:var(--soft);margin-top:3px}
+.sched h4{margin:0;font-size:17.5px;line-height:1.3}
+.sched p{margin:.25em 0 0;color:var(--soft);max-width:70ch}
+.sched .star{background:linear-gradient(90deg,color-mix(in srgb,var(--sun) 22%,transparent),transparent 80%);border-radius:12px;padding-inline:10px;margin-inline:-10px;border-bottom-style:solid}
+@media(max-width:600px){.sched li{grid-template-columns:minmax(0,1fr);gap:4px}.sched time{font-size:20px}.sched time small{display:inline;margin-left:8px}}
+</style>
+<main>
+<section class="band day" id="viernes"><div class="wrap">
+  <div class="dh"><h2>Viernes 5 · Salida</h2><span class="tag w">Viaje nocturno</span></div>
+  <p class="flex"><strong>Horarios aproximados.</strong> Es carnaval: los buses se retrasan, los almuerzos se alargan y siempre alguien se queda en la plaza. El plan es una guía, no un reloj.</p>
+  <ol class="sched">
+    <li><time>Noche<small>~18:30</small></time><div><h4>Bus cama de La Paz a Tarija</h4><p>Salida desde la Terminal de Buses de La Paz; unas 16 horas de viaje nocturno.</p><span class="price">≈ Bs 500 por tramo (tentativo)</span></div></li>
+  </ol>
+</div></section>
+
+<section class="band day" id="sabado"><div class="wrap">
+  <div class="dh"><h2>Sábado 6 · Vino y valle</h2><span class="tag">El día con más margen</span></div>
+  <ol class="sched">
+    <li><time>Mañana<small>~10:30 a 12:00</small></time><div><h4>Llegada a Tarija</h4><p>La terminal está en la zona de Torrecillas, al sureste; de ahí al alojamiento en taxi. Los buses largos suelen llegar con retraso, así que el resto del día se acomoda a la hora real de llegada.</p></div></li>
+    <li><time>Mediodía</time><div><h4>Algo rápido en el Mercado Central</h4><p>Los comedores del mercado sirven saice, falso conejo y jugos de fruta. Para recuperar energía sin llenarse antes del almuerzo fuerte.</p><span class="price">Bs 30–40 (tentativo)</span></div></li>
+    <li class="star"><time>Tarde</time><div><h4>Valle de la Concepción y almuerzo en La Casa Vieja</h4><p>Van al valle (unos 30 km al sur). Almuerzo grupal en esta bodega colonial famosa por su vino patero, pisado a pie, de viñedos propios: patio con parral, vista a los cerros, platos como saice o chancho a la cruz y, con suerte, música en vivo.</p><span class="price">≈ Bs 130 con bebidas (tentativo)</span></div></li>
+    <li><time>Tarde</time><div><h4>Singani, vinos de altura y el Cañón de la Angostura</h4><p>Bodega Casa Real (la casa del singani) y otra de vinos (Campos de Solana o Las Duelas, que reúne a más de una docena de productores). Si se hace tarde, dejamos una para otro viaje.</p><span class="price">Van + catas ≈ Bs 180 (tentativo)</span></div></li>
+    <li class="star"><time>Noche</time><div><h4>Parrillada en la casa con chuflay</h4><p>Las tres casas de la lista tienen parrilla: compramos carne, chorizo, cerveza y vino y la armamos entre todos. Mientras se prende el fuego, chuflay: singani con ginger ale, hielo y limón.</p><a class="price" href="#parrilla">Lista de compras ≈ Bs 160 por persona (tentativo)</a></div></li>
+    <li><time>Después</time><div><h4>Bares y boliches del centro</h4><p>Para quien tenga energía. En carnaval la Alcaldía controla los locales nocturnos: lleven carnet.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="band day" id="domingo"><div class="wrap">
+  <div class="dh"><h2>Domingo 7 · Gran Corso</h2><span class="tag s">Día principal</span></div>
+  <ol class="sched">
+    <li><time>Mañana<small>~10:00</small></time><div><h4>San Lorenzo y Coimata</h4><p>San Lorenzo, a 15 km: casa-museo de Moto Méndez, iglesia colonial, balcones tallados y su mercado con rosquetes y aloja de cebada. Luego las cascadas de Coimata; en febrero llueve, así que si el río viene crecido solo miramos.</p><span class="price">Van medio día + antojos ≈ Bs 80 (tentativo)</span></div></li>
+    <li class="star"><time>Mediodía<small>~13:00</small></time><div><h4>Cangrejos en Tomatitas</h4><p>Cangrejitos de río fritos y pescaditos con cerveza junto al Guadalquivir, de vuelta hacia la ciudad. Hoy hay menos cangrejos que antes, así que conviene llamar un día antes (por ejemplo a El Churo Cangrejo, camino a Coimata).</p><span class="price">≈ Bs 110 con bebidas (tentativo)</span></div></li>
+    <li class="star"><time>Tarde</time><div><h4>Gran Corso del Carnaval Chapaco</h4><p>El desfile principal: comparsas con disfraces divertidos, coplas, caja y erke. Hora y recorrido se confirman cuando la Alcaldía publique el programa oficial, a fines de enero.</p></div></li>
+    <li><time>Noche</time><div><h4>Terraza, peña y after del corso</h4><p>Tragos en la terraza del Macondo de Pizza Pazza, con vista nocturna de la ciudad (abre de septiembre a abril), o una peña con música chapaca. Después, boliche para quien siga.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="band day" id="lunes"><div class="wrap">
+  <div class="dh"><h2>Lunes 8 · Lunes de Barras</h2><span class="tag">Feriado nacional</span></div>
+  <ol class="sched">
+    <li><time>Mañana</time><div><h4>Salida del alojamiento</h4><p>A coordinar con el anfitrión: salida tardía o dónde dejar las maletas hasta la noche.</p></div></li>
+    <li class="star"><time>Media mañana<small>hasta la tarde</small></time><div><h4>Lunes de Barras en la Plaza Luis de Fuentes</h4><p>El día favorito de los tarijeños: gente de todas las edades en la plaza con un solo objetivo, mojarse. Globos, espuma, a veces una cisterna con mangueras, y cerveza para quien aguante el agua.</p></div></li>
+    <li><time>Tarde</time><div><h4>Almuerzo de despedida y compras</h4><p>Saice en el Mercado Central o un comedor tradicional; tiempo libre para llevar vino, singani o rosquetes.</p><span class="price">Bs 35–50 (tentativo)</span></div></li>
+    <li><time>Noche<small>~18:30 a 19:30</small></time><div><h4>Bus de regreso a La Paz</h4><p>Llegada el martes 9 a media mañana, que también es feriado (Martes de Ch’alla).</p></div></li>
+  </ol>
+  <p class="note">El Jueves de Comadres, la fiesta más grande del carnaval tarijeño, cae el 4 de febrero; quien pueda adelantarse, la vive.</p>
+</div></section>
+
+<style>
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:24px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.act>svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.act .in{padding:16px 18px 18px;display:grid;gap:10px;flex:1}
+.act h3{font-size:21px}.act .day{font-size:12.5px;font-weight:800;color:var(--wine)}
+.act p{margin:0;color:var(--soft)}
+.act dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14.5px}
+.act dt{font-weight:800}.act dd{margin:0;color:var(--soft)}
+.act .tipx{font-size:14px;background:color-mix(in srgb,var(--sun) 15%,var(--bg));border-radius:10px;padding:8px 12px}
+.act a.ph{margin-top:auto;align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;border:1px solid var(--wine);color:var(--wine);font-weight:800;text-decoration:none}
+</style>
+<section class="band alt" id="actividades"><div class="wrap">
+  <h2>Actividades en detalle</h2>
+  <p class="lead">Qué es cada lugar, cuánto tiempo toma y cuánto cuesta. Las ilustraciones son nuestras; con “Ver fotos reales” se abre una búsqueda de imágenes del lugar.</p>
+  <div class="acts">
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#ffe3a3"/><rect x="40" y="36" width="240" height="30" fill="#7a1c3e"/><g fill="#fff8ef"><rect x="70" y="36" width="30" height="30"/><rect x="130" y="36" width="30" height="30"/><rect x="190" y="36" width="30" height="30"/><rect x="250" y="36" width="30" height="30"/></g><path d="M40 66h240l-12 14H52z" fill="#5c1230"/><rect x="55" y="112" width="210" height="52" rx="8" fill="#c9604a"/><ellipse cx="112" cy="110" rx="36" ry="11" fill="#f8eddc"/><ellipse cx="112" cy="106" rx="27" ry="6" fill="#b5482f"/><ellipse cx="204" cy="110" rx="32" ry="10" fill="#f8eddc"/><circle cx="194" cy="104" r="7" fill="#57c06a"/><circle cx="210" cy="103" r="7" fill="#f6b400"/><path d="M150 92q4-14 0-24M162 92q4-14 0-24" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></svg>
+      <div class="in"><span class="day">Sábado, mediodía · Lunes, despedida</span><h3>Mercado Central</h3>
+        <p>Comedores con la comida chapaca de todos los días: saice, falso conejo, sopas y jugos de fruta, a precio de mercado.</p>
+        <dl><dt>Dónde</dt><dd>En el centro, a pocas cuadras de la plaza</dd><dt>Tiempo</dt><dd>45 min a 1 h</dd><dt>Costo</dt><dd>Bs 30–50 por plato (tentativo)</dd></dl>
+        <p class="tipx">Elijan los puestos con más gente: la comida sale más fresca.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=Mercado+Central+Tarija+comedores">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#f3e6d4"/><path d="M0 40q40-20 80 0t80 0 80 0 80 0" stroke="#2f7d3b" stroke-width="10" fill="none"/><g fill="#5a1640"><circle cx="60" cy="56" r="7"/><circle cx="70" cy="64" r="7"/><circle cx="56" cy="68" r="7"/><circle cx="64" cy="78" r="7"/><circle cx="250" cy="52" r="7"/><circle cx="262" cy="60" r="7"/><circle cx="252" cy="66" r="7"/></g><ellipse cx="160" cy="128" rx="58" ry="40" fill="#8a4b2a"/><rect x="102" y="104" width="116" height="10" fill="#5c3018"/><rect x="102" y="142" width="116" height="10" fill="#5c3018"/><ellipse cx="160" cy="128" rx="20" ry="16" fill="#6e3a1f"/><path d="M246 112h22l-3 26a8 8 0 0 1-16 0z" fill="#fff" opacity=".9"/><path d="M249 122h16l-1 14a7 7 0 0 1-14 0z" fill="#7a1c3e"/><rect x="255" y="146" width="4" height="16" fill="#fff"/><rect x="246" y="160" width="22" height="4" rx="2" fill="#fff"/></svg>
+      <div class="in"><span class="day">Sábado, tarde · almuerzo del grupo</span><h3>La Casa Vieja y el vino patero</h3>
+        <p>Bodega colonial en el Valle de la Concepción que hace vino patero, pisado a pie, de sus propios viñedos. Tiene restaurante con patio bajo parras y platos regionales como saice o chancho a la cruz.</p>
+        <dl><dt>Dónde</dt><dd>El Valle de la Concepción, unos 30 km al sur</dd><dt>Tiempo</dt><dd>2 h de almuerzo, más el viaje</dd><dt>Costo</dt><dd>≈ Bs 130 con bebidas (tentativo)</dd></dl>
+        <p class="tipx">Reservar mesa para el grupo; a veces hay música en vivo.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=La+Casa+Vieja+bodega+Valle+de+la+Concepcion+Tarija">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#bfe3f2"/><path d="M0 110q80-40 160-10t160-10v90H0z" fill="#4b8a45"/><g stroke="#2f6b35" stroke-width="4"><path d="M10 150l60-40M50 160l70-46M100 170l80-52M160 176l90-58M230 178l90-60"/></g><rect x="112" y="40" width="34" height="92" rx="8" fill="#e9f3ef" stroke="#7a1c3e" stroke-width="3"/><rect x="120" y="18" width="18" height="26" rx="4" fill="#e9f3ef" stroke="#7a1c3e" stroke-width="3"/><rect x="116" y="70" width="26" height="30" fill="#7a1c3e"/><path d="M190 84h26l-4 32a9 9 0 0 1-18 0z" fill="#fff" opacity=".9"/><path d="M193 96h20l-2 18a8 8 0 0 1-16 0z" fill="#f6e7b0"/><rect x="201" y="124" width="4" height="18" fill="#fff"/></svg>
+      <div class="in"><span class="day">Sábado, tarde</span><h3>Singani y vinos de altura</h3>
+        <p>Casa Real, destilería de singani, el aguardiente de uva boliviano, con recorrido y cata. Después otra bodega de vinos, como Campos de Solana o Las Duelas, que reúne a más de una docena de productores del valle.</p>
+        <dl><dt>Dónde</dt><dd>Valle de la Concepción</dd><dt>Tiempo</dt><dd>1 a 2 h por las dos bodegas</dd><dt>Costo</dt><dd>Van + catas ≈ Bs 180 (tentativo)</dd></dl>
+        <p class="tipx">Si se hace tarde, se deja una bodega: mejor disfrutar que correr.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=bodega+Casa+Real+singani+Tarija">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#ffd9a8"/><circle cx="250" cy="44" r="20" fill="#fff3c4"/><path d="M0 40l60 10 30 50 10 80H0z" fill="#a65b3a"/><path d="M320 30l-70 20-30 60-10 70h110z" fill="#8a4a2e"/><path d="M0 70l50 8 20 40 8 62H0z" fill="#c9774f"/><path d="M100 180q30-40 50-90 20 50 60 90z" fill="#5aa5c8"/><path d="M130 160q20-30 20-60" stroke="#bfe3f2" stroke-width="3" fill="none"/></svg>
+      <div class="in"><span class="day">Sábado, camino al valle</span><h3>Cañón de la Angostura</h3>
+        <p>Un cañón con paredes de roca rojiza sobre el río, en la ruta al Valle de la Concepción. Es una parada corta para mirar y sacar fotos.</p>
+        <dl><dt>Dónde</dt><dd>En el camino al Valle</dd><dt>Tiempo</dt><dd>15 a 20 min</dd><dt>Costo</dt><dd>Incluido en la van</dd></dl>
+        <p class="tipx">La mejor luz es a media tarde.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=Ca%C3%B1on+de+la+Angostura+Tarija">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#2a1320"/><circle cx="270" cy="36" r="14" fill="#fff3c4"/><g fill="#f6b400"><circle cx="40" cy="30" r="2"/><circle cx="90" cy="20" r="2"/><circle cx="200" cy="26" r="2"/></g><path d="M110 120q10-40 20-10 10-36 20 0 10-40 20-6 10-30 20 6 10-24 20 10z" fill="#ff8a3d"/><path d="M124 120q6-20 12-4 8-22 14 2 8-20 14 0 8-16 14 4z" fill="#f6b400"/><rect x="80" y="118" width="160" height="10" rx="4" fill="#9aa0a6"/><g stroke="#5f6368" stroke-width="3"><path d="M96 128v8M224 128v8"/></g><rect x="70" y="134" width="180" height="20" rx="6" fill="#3c4043"/><path d="M100 160l-14 18M220 160l14 18" stroke="#3c4043" stroke-width="6"/><rect x="106" y="108" width="40" height="12" rx="6" fill="#a3472b"/><rect x="160" y="106" width="50" height="14" rx="5" fill="#7a2a1a"/></svg>
+      <div class="in"><span class="day">Sábado, noche</span><h3>Parrillada en la casa</h3>
+        <p>Las tres casas de la lista tienen parrilla. Compramos carne, chorizo, cerveza y vino, y mientras se prende el fuego va el chuflay: singani con ginger ale, hielo y limón.</p>
+        <dl><dt>Dónde</dt><dd>En el alojamiento</dd><dt>Tiempo</dt><dd>2 a 3 h</dd><dt>Costo</dt><dd>≈ Bs 160 por persona (tentativo)</dd></dl>
+        <p class="tipx">Comprar en la mañana en el mercado; la lista está más abajo.</p>
+        <a class="ph" href="#parrilla">Ver la lista de compras</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#bfe3f2"/><rect y="150" width="320" height="30" fill="#c9b79c"/><rect x="120" y="70" width="80" height="80" fill="#f8eddc"/><rect x="140" y="30" width="40" height="44" fill="#fff8ef"/><path d="M136 32l24-26 24 26z" fill="#c9604a"/><rect x="153" y="42" width="14" height="20" rx="7" fill="#5c1230"/><rect x="148" y="112" width="24" height="38" rx="12" fill="#5c1230"/><path d="M114 72h92l-8-10h-76z" fill="#c9604a"/><rect x="20" y="80" width="80" height="70" fill="#f3e6d4"/><rect x="26" y="96" width="68" height="6" fill="#6e3a1f"/><g fill="#6e3a1f"><rect x="30" y="102" width="3" height="14"/><rect x="42" y="102" width="3" height="14"/><rect x="54" y="102" width="3" height="14"/><rect x="66" y="102" width="3" height="14"/><rect x="78" y="102" width="3" height="14"/><rect x="88" y="102" width="3" height="14"/></g><rect x="26" y="116" width="68" height="4" fill="#6e3a1f"/><rect x="220" y="84" width="80" height="66" fill="#f3e6d4"/><rect x="236" y="100" width="18" height="24" fill="#2f7d3b"/><rect x="266" y="100" width="18" height="24" fill="#2f7d3b"/></svg>
+      <div class="in"><span class="day">Domingo, mañana</span><h3>San Lorenzo y Moto Méndez</h3>
+        <p>Pueblo colonial de calles empedradas y balcones de madera tallada. Tiene la casa-museo de Moto Méndez, héroe de la independencia, una iglesia de los siglos XVII y XVIII y un mercado con rosquetes y aloja de cebada.</p>
+        <dl><dt>Dónde</dt><dd>15 km al norte, unos 30 min</dd><dt>Tiempo</dt><dd>1 a 1,5 h</dd><dt>Costo</dt><dd>Van medio día + antojos ≈ Bs 80 (tentativo)</dd></dl>
+        <p class="tipx">Los rosquetes son el recuerdo clásico para llevar.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=San+Lorenzo+Tarija+casa+Moto+Mendez">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#cfe9d6"/><path d="M0 20q40 30 90 10l20 150H0z" fill="#5f7d5a"/><path d="M320 10q-50 30-100 14l-20 156h120z" fill="#4b6b46"/><path d="M128 20h64l-6 110h-52z" fill="#bfe3f2"/><path d="M140 20v108M156 20v110M172 20v108" stroke="#fff" stroke-width="4" opacity=".8"/><ellipse cx="160" cy="146" rx="96" ry="22" fill="#5aa5c8"/><ellipse cx="160" cy="138" rx="50" ry="8" fill="#fff" opacity=".7"/><g fill="#3f8a45"><circle cx="40" cy="60" r="16"/><circle cx="60" cy="50" r="14"/><circle cx="280" cy="48" r="16"/></g></svg>
+      <div class="in"><span class="day">Domingo, mañana</span><h3>Cascadas de Coimata</h3>
+        <p>Balneario natural con caídas de agua cristalina que bajan entre dos cerros. Una caminata corta lleva hasta las pozas.</p>
+        <dl><dt>Dónde</dt><dd>Unos 15 km de la ciudad, cerca de San Lorenzo</dd><dt>Tiempo</dt><dd>1 h</dd><dt>Costo</dt><dd>Incluido en la van; entrada mínima si la cobran</dd></dl>
+        <p class="tipx">Febrero es época de lluvias: si el río viene crecido o turbio, solo miramos.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=Coimata+Tarija+cascada">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#ffe3a3"/><path d="M0 150q80-20 160 0t160 0v30H0z" fill="#5aa5c8"/><ellipse cx="160" cy="112" rx="104" ry="34" fill="#fff8ef"/><ellipse cx="160" cy="108" rx="84" ry="24" fill="#f3e6d4"/><g fill="#d4502a"><ellipse cx="160" cy="102" rx="28" ry="16"/><path d="M134 96q-24-18-30-2l10 2q4-8 20 4zM186 96q24-18 30-2l-10 2q-4-8-20 4z"/></g><g stroke="#d4502a" stroke-width="4" stroke-linecap="round"><path d="M136 110l-22 8M138 116l-18 12M184 110l22 8M182 116l18 12"/></g><circle cx="152" cy="94" r="3" fill="#2a1320"/><circle cx="168" cy="94" r="3" fill="#2a1320"/><g fill="#f6b400"><ellipse cx="102" cy="112" rx="12" ry="6"/><ellipse cx="220" cy="112" rx="12" ry="6"/></g></svg>
+      <div class="in"><span class="day">Domingo, mediodía · almuerzo del grupo</span><h3>Cangrejos en Tomatitas</h3>
+        <p>Cangrejitos de río fritos y pescaditos junto al río Guadalquivir, una tradición de las familias tarijeñas. Hoy hay menos cangrejos que antes, así que conviene llamar con un día de anticipación.</p>
+        <dl><dt>Dónde</dt><dd>Tomatitas, unos 5 km al norte, camino a Coimata</dd><dt>Tiempo</dt><dd>1,5 h</dd><dt>Costo</dt><dd>≈ Bs 110 con bebidas (tentativo)</dd></dl>
+        <p class="tipx">Una opción es El Churo Cangrejo, en el camino a Coimata.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=Tomatitas+Tarija+cangrejos">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#5c1230"/><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M0 30q60 30 120 0t120 0 80 10" stroke="#f6b400"/><path d="M0 60q70-30 140 0t180 0" stroke="#57c06a"/></g><g fill="#ff5c8a"><rect x="30" y="20" width="6" height="10" transform="rotate(20 33 25)"/><rect x="270" y="80" width="6" height="10"/><rect x="250" y="20" width="6" height="10" transform="rotate(-30 253 25)"/></g><path d="M100 90q60-40 120 0-10 50-60 60-50-10-60-60z" fill="#f6b400"/><ellipse cx="135" cy="100" rx="15" ry="10" fill="#5c1230"/><ellipse cx="185" cy="100" rx="15" ry="10" fill="#5c1230"/><path d="M140 128q20 12 40 0" stroke="#5c1230" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M220 90q30-30 40 10M100 90q-30-30-40 10" stroke="#ff5c8a" stroke-width="6" fill="none"/><ellipse cx="60" cy="150" rx="26" ry="10" fill="#c9604a"/><rect x="34" y="150" width="52" height="22" fill="#c9604a"/><ellipse cx="60" cy="150" rx="26" ry="10" fill="#f3e6d4"/></svg>
+      <div class="in"><span class="day">Domingo, tarde · día principal</span><h3>Gran Corso del Carnaval Chapaco</h3>
+        <p>El gran desfile del carnaval tarijeño: comparsas con disfraces divertidos, coplas picarescas y la música de la caja y el erke. Gente de todas partes sale a las calles.</p>
+        <dl><dt>Dónde</dt><dd>Avenidas del centro (recorrido por confirmar)</dd><dt>Tiempo</dt><dd>Toda la tarde</dd><dt>Costo</dt><dd>Libre</dd></dl>
+        <p class="tipx">El programa oficial sale a fines de enero; llegar temprano para buen lugar.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=Gran+Corso+Carnaval+Chapaco+Tarija">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#bfe3f2"/><rect y="140" width="320" height="40" fill="#d9c9b2"/><g fill="#5aa5c8" opacity=".85"><path d="M60 140q20-50 40 0z"/><path d="M200 140q30-70 60 0z"/></g><g fill="#fff"><circle cx="80" cy="96" r="6"/><circle cx="230" cy="70" r="7"/><circle cx="246" cy="92" r="5"/><circle cx="216" cy="96" r="5"/></g><g><ellipse cx="140" cy="60" rx="20" ry="24" fill="#ff5c8a"/><path d="M140 84l-4 8h8z" fill="#ff5c8a"/><ellipse cx="180" cy="44" rx="18" ry="22" fill="#f6b400"/><path d="M180 66l-4 8h8z" fill="#f6b400"/><ellipse cx="110" cy="40" rx="16" ry="20" fill="#57c06a"/><path d="M110 60l-4 8h8z" fill="#57c06a"/></g><ellipse cx="134" cy="52" rx="5" ry="8" fill="#fff" opacity=".6"/></svg>
+      <div class="in"><span class="day">Lunes, media mañana a tarde</span><h3>Lunes de Barras</h3>
+        <p>La gran mojazón: gente de todas las edades en la plaza principal con globos de agua, espuma y, a veces, una cisterna con mangueras. Es el día favorito de los tarijeños.</p>
+        <dl><dt>Dónde</dt><dd>Plaza Luis de Fuentes</dd><dt>Tiempo</dt><dd>Varias horas</dd><dt>Costo</dt><dd>Kit carnavalero ≈ Bs 60 (tentativo)</dd></dl>
+        <p class="tipx">El celular en bolsa hermética y una muda seca a mano.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=Lunes+de+Barras+Tarija+plaza">Ver fotos reales</a></div>
+    </article>
+
+    <article class="act">
+      <svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#1b1a3d"/><circle cx="260" cy="40" r="18" fill="#fff3c4"/><circle cx="268" cy="34" r="16" fill="#1b1a3d"/><g fill="#f6b400"><rect x="10" y="110" width="30" height="40"/><rect x="50" y="96" width="24" height="54"/><rect x="84" y="118" width="40" height="32"/><rect x="200" y="104" width="30" height="46"/><rect x="240" y="116" width="40" height="34"/></g><g fill="#1b1a3d"><rect x="16" y="118" width="5" height="5"/><rect x="28" y="130" width="5" height="5"/><rect x="58" y="106" width="5" height="5"/><rect x="92" y="126" width="5" height="5"/><rect x="210" y="114" width="5" height="5"/><rect x="250" y="124" width="5" height="5"/></g><rect y="148" width="320" height="32" fill="#5c1230"/><path d="M140 100h16l-2 22a6 6 0 0 1-12 0z" fill="#fff" opacity=".9"/><path d="M142 108h12l-1 13a5 5 0 0 1-10 0z" fill="#e0648c"/><rect x="146" y="128" width="4" height="20" fill="#fff"/><path d="M168 104h16l-2 22a6 6 0 0 1-12 0z" fill="#fff" opacity=".9"/><path d="M170 112h12l-1 13a5 5 0 0 1-10 0z" fill="#f6b400"/><rect x="174" y="132" width="4" height="16" fill="#fff"/></svg>
+      <div class="in"><span class="day">Sábado y domingo, noche</span><h3>Terraza, peña y boliches</h3>
+        <p>El Macondo de Pizza Pazza tiene una terraza con vista nocturna de la ciudad, abierta de septiembre a abril. También hay peñas con música chapaca y boliches en el centro, para quien quiera seguir.</p>
+        <dl><dt>Dónde</dt><dd>Centro, cerca de la plaza</dd><dt>Tiempo</dt><dd>A gusto de cada uno</dd><dt>Costo</dt><dd>Entradas y tragos ≈ Bs 250 en las dos noches (tentativo)</dd></dl>
+        <p class="tipx">En carnaval controlan los locales: lleven carnet.</p>
+        <a class="ph" href="https://www.google.com/search?tbm=isch&amp;q=Pizza+Pazza+Macondo+Tarija+terraza">Ver fotos reales</a></div>
+    </article>
+
+  </div>
+</div></section>
+
+<style>
+.grill{background:color-mix(in srgb,var(--sun) 12%,var(--bg))}
+.gl,.calc{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:24px;align-items:start}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13.5px;color:var(--soft)}td.n,th.n{text-align:right;white-space:nowrap}
+td input{width:6.5em;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:44px}
+td .unit{color:var(--soft);font-size:13px;margin-left:6px;white-space:nowrap}
+.gsum{background:var(--card);border:2px solid var(--sun);border-radius:20px;padding:22px}
+.gsum b,.total b{display:block;font:400 clamp(40px,5vw,56px)/1 "Lilita One",sans-serif;white-space:nowrap}
+.gsum b{color:var(--wine)}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+@media(max-width:900px){.gl,.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band grill" id="parrilla"><div class="wrap">
+  <h2>Parrillada en la casa, sábado en la noche</h2>
+  <p class="lead">Lista de compras tentativa. Cambia la cantidad por persona o el precio; las cantidades del grupo siguen al número de personas de la calculadora de costos.</p>
+  <div class="gl">
+    <table class="stack"><thead><tr><th>Producto</th><th class="n">Por persona</th><th class="n">Precio Bs</th><th class="n">Para el grupo</th></tr></thead><tbody id="gItems"></tbody></table>
+    <aside class="gsum">
+      <span>Parrillada por persona (tentativo)</span><b id="gPP">–</b>
+      <div class="row" style="color:var(--soft)"><span>Total a comprar</span><strong id="gTot" class="nb">–</strong></div>
+      <p class="note">Se compra en el Mercado Campesino o el Central. El kilo de carne de res en Tarija ya rondaba Bs 70–80 a fines de 2025 y subió con la inflación de 2026; todos los precios son referenciales. Hay que confirmar con el anfitrión el uso de la parrilla.</p>
+    </aside>
+  </div>
+</div></section>
+
+<style>
+.alt{background:color-mix(in srgb,var(--alb) 9%,var(--bg))}
+.homes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.home{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.home.on{border-color:var(--wine);box-shadow:0 0 0 3px color-mix(in srgb,var(--wine) 25%,transparent)}
+.home .badge{align-self:flex-start;font-size:12.5px;font-weight:800;background:var(--sun);color:#3a1a00;border-radius:99px;padding:3px 10px}
+.home h3{font-size:20px}.home .meta{color:var(--soft);font-size:14.5px}
+.home .pp{font:400 30px/1 "Lilita One",sans-serif;color:var(--wine);padding-top:6px;white-space:nowrap}
+.home .pp small{font:700 13.5px "Nunito Sans",sans-serif;color:var(--soft)}
+.dist{list-style:none;margin:8px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);display:grid;gap:5px;font-size:14.5px}
+.dist li{display:flex;justify-content:space-between;gap:10px}.dist li span:last-child{font-weight:800;white-space:nowrap;text-align:right}
+.hvote{margin-top:auto;padding-top:12px;display:grid;gap:8px}
+.hbtn{min-height:46px;border-radius:12px;border:2px solid var(--wine);background:transparent;color:var(--wine);font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 14px;text-decoration:none;text-align:center}
+.hbtn.v[aria-pressed=true]{background:var(--wine);color:#fff}.hbtn:disabled{opacity:.55;cursor:default}
+.hbtn.s{border-width:1px;font-weight:700}.hbtn.s[aria-pressed=true]{background:color-mix(in srgb,var(--wine) 12%,transparent)}
+.wl{display:inline-flex;margin-top:18px;min-height:48px;align-items:center;padding:0 20px;border-radius:12px;background:var(--wine);color:#fff;font-weight:800;text-decoration:none}
+@media(max-width:900px){.homes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="casa"><div class="wrap">
+  <h2>¿Dónde nos quedamos? Vota tu casa favorita</h2>
+  <p class="lead">Tres opciones de la lista de Airbnb para el 6 al 8 de febrero, las tres con parrilla. La ubicación cambia mucho el fin de semana: estar cerca de la plaza ahorra taxis, idas y venidas, sobre todo con calles cerradas por el corso y la mojazón.</p>
+  <a class="wl" id="wlLink" href="https://www.airbnb.com.bo/wishlists/invite/add67f0a-d408-43b2-8485-1fd3dd84e65e?s=67&amp;unique_share_id=7f94b0cc-77d0-4867-85a9-8b46a2e05c58">Ver la lista compartida en Airbnb</a>
+  <p class="note">Cada casa tiene su propio botón “Ver en Airbnb”, que se abre sin iniciar sesión; la lista compartida sí pide cuenta.</p>
+  <div class="homes" id="homes"></div>
+  <p class="note">Tiempos estimados según la ubicación aproximada que muestra el mapa de Airbnb (la dirección exacta se ve al reservar); en carnaval hay cierres de calles y todo tarda más. Precios en USD tal como los muestra Airbnb para 2 noches, convertidos a Bs 12 por dólar y sujetos a cambio. Datos de camas, baños y reseñas tomados de cada anuncio el 5 de diciembre de 2026.</p>
+</div></section>
+
+<style>
+.total{background:var(--wineD);color:#fff4f7;border-radius:20px;padding:24px;position:sticky;top:80px}
+.total b{color:var(--sun)}.total .row{color:#f3cbd8}
+.total label{display:block;font-weight:800;margin-top:18px;font-size:14.5px}
+.total input{width:100%;margin-top:6px;accent-color:var(--sun)}
+.btn{margin-top:18px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--sun);color:#3a1a00;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:#fff4f7;border:1px solid rgba(255,255,255,.35);margin-top:8px}
+@media(max-width:900px){.total{position:static}}
+</style>
+<section class="band" id="costos"><div class="wrap">
+  <h2>¿Cuánto sale por persona?</h2>
+  <p class="lead">Todos los montos son tentativos, en bolivianos. Se pueden editar y el total se recalcula; el costo de la casa se divide entre las personas que vayan.</p>
+  <div class="calc">
+    <table class="stack"><thead><tr><th>Concepto</th><th>Detalle</th><th class="n">Bs por persona</th></tr></thead><tbody id="items"></tbody></table>
+    <aside class="total">
+      <span>Total tentativo por persona</span><b id="tot">–</b>
+      <div class="row"><span>Casa dividida entre todos</span><strong id="totH" class="nb">–</strong></div>
+      <label for="ppl">Personas que van: <span id="pplV">10</span></label>
+      <input type="range" id="ppl" min="4" max="16" value="10">
+      <p id="cap" style="margin:8px 0 0;font-size:13.5px;color:#f3cbd8;min-height:1.4em" aria-live="polite"></p>
+      <button class="btn" id="copy">Copiar invitación para WhatsApp</button>
+      <button class="btn ghost" id="reset">Volver a los valores sugeridos</button>
+      <p id="msg" style="margin:10px 0 0;font-size:13.5px;min-height:1.4em" aria-live="polite"></p>
+    </aside>
+  </div>
+  <p class="note">El boliviano se devaluó mucho en 2026 y los precios cambian seguido: confirmar pasajes, van, comidas y casa unas semanas antes.</p>
+</div></section>
+
+<style>
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:24px}
+.tip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.tip ul{margin:8px 0 0;padding-left:1.1em}.tip li{margin:4px 0}
+</style>
+<section class="band alt" id="llevar"><div class="wrap">
+  <h2>Qué llevar: una lista general</h2>
+  <p class="lead">Ideas para que cada uno arme su mochila; cada quien se encarga de lo suyo.</p>
+  <div class="tips">
+    <div class="tip"><h3>Mochila</h3><ul><li>Carnet de identidad y pasajes</li><li>Ropa cómoda y algo abrigado para el bus</li><li>Ropa que se pueda mojar y un cambio extra</li><li>Gorra y protector solar</li></ul></div>
+    <div class="tip"><h3>Carnaval</h3><ul><li>Bolsa hermética para el celular</li><li>Poncho impermeable o rompevientos</li><li>Espuma, globos o pistola de agua para el lunes</li><li>Algún disfraz o sombrero para el corso</li></ul></div>
+    <div class="tip"><h3>Plata</h3><ul><li>Efectivo en bolivianos para mercados y taxis</li><li>Un fondo común para la parrillada y la van</li><li>Algo extra para vino o singani de regreso</li></ul></div>
+    <div class="tip"><h3>Noches de fiesta</h3><ul><li>Nadie vuelve solo: salimos y regresamos en grupos</li><li>Radiotaxi o app, no taxis de la calle</li><li>La bebida no se deja sola ni se acepta de extraños</li><li>Celular cargado y la dirección de la casa guardada</li></ul></div>
+  </div>
+</div></section>
+
+<style>
+.ideas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;margin-top:24px;align-items:start}
+.iform{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:8px}
+.iform label{font-weight:800}
+.iform input,.iform textarea,.cform input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:46px}
+.iform textarea{min-height:96px;resize:vertical}
+.iform .btn{background:var(--wine);color:#fff;margin-top:6px}
+.istat{font-size:13.5px;color:var(--soft);margin:4px 0 0}
+.ilist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ilist>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.vote{min-width:66px;min-height:60px;border-radius:12px;border:2px solid var(--wine);background:transparent;color:var(--wine);font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.vote b{font:400 24px/1 "Lilita One",sans-serif}.vote small{font-size:12px}
+.vote[aria-pressed=true]{background:var(--wine);color:#fff}.vote:disabled{opacity:.55;cursor:default}
+.ititle{font-weight:800;font-size:17.5px;overflow-wrap:anywhere;margin:0}
+.idesc{margin:.2em 0 0;color:var(--soft);overflow-wrap:anywhere}
+.iby{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+.nope{margin-top:8px;min-height:38px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--soft);font-weight:700;padding:0 14px;cursor:pointer}
+.nope[aria-pressed=true]{background:var(--soft);color:var(--bg);border-color:var(--soft)}.nope:disabled{opacity:.55;cursor:default}
+.iimg{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-top:10px;background:var(--line)}
+#iprev{display:flex;align-items:center;gap:10px}#iprev img{width:96px;height:72px;object-fit:cover;border-radius:10px}
+#ifoto{font-size:14.5px;min-height:44px}
+.idel{border:0;background:transparent;color:var(--soft);cursor:pointer;min-height:44px;min-width:44px;font-weight:700;text-decoration:underline}
+details.com{margin-top:8px}details.com summary{cursor:pointer;font-weight:800;color:var(--wine);min-height:36px;display:flex;align-items:center}
+.clist{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.clist li{background:color-mix(in srgb,var(--wine) 7%,var(--bg));border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
+.clist .cby{display:block;font-size:12.5px;color:var(--soft)}
+.cform{display:flex;gap:8px}.cform button{min-height:46px;border-radius:12px;border:0;background:var(--wine);color:#fff;font-weight:800;padding:0 14px;cursor:pointer;flex:none}
+.iempty{color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:18px}
+@media(max-width:900px){.ideas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ilist>li{grid-template-columns:auto minmax(0,1fr)}.ilist>li>.idel{grid-column:2;justify-self:start}}
+</style>
+<section class="band" id="ideas"><div class="wrap">
+  <h2>Buzón de ideas: armemos el plan entre todos</h2>
+  <p class="lead">Entra con un apodo y una clave sencilla (sin correo) para participar. Ya dejamos algunas ideas para votar; agrega las tuyas con un título y por qué te gusta. Marca “me gusta” o “no me gusta” (el “no me gusta” solo se cuenta, no resta puntos) y comenta para afinar. Las más votadas entran al plan final.</p>
+  <div class="ideas">
+    <form class="iform" id="iform">
+      <label for="ititle">Título de la idea</label>
+      <input id="ititle" maxlength="80" placeholder="Ir a la casa de Moto Méndez" autocomplete="off">
+      <label for="idesc">¿Por qué?</label>
+      <textarea id="idesc" maxlength="300" placeholder="Me parece un lugar histórico y agradable, ¡me muero por ir!"></textarea>
+      <div id="ifotoWrap" style="display:grid;gap:8px"><label for="ifoto">Foto (opcional)</label>
+      <input id="ifoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+      <div id="iprev" hidden><img id="iprevImg" alt="Vista previa de la foto"><button type="button" id="iprevX" class="idel">Quitar foto</button></div></div>
+      <button class="btn" type="submit" id="isend">Proponer idea</button>
+      <p class="istat" id="istat" aria-live="polite">Cargando ideas…</p>
+    </form>
+    <div><p class="rules"><strong>Reglas del buzón:</strong> una cuenta por persona, respeto y nada ofensivo. El admin puede quitar ideas o comentarios y suspender cuentas que no cumplan.</p><ol class="ilist" id="ilist"></ol><p class="iempty" id="iempty" hidden>Todavía no hay ideas. ¡Propón la primera!</p></div>
+  </div>
+</div></section>
+
+<style>
+.score{background:var(--wineD);color:#fff4f7}
+.score .lead{color:#f3cbd8}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stat{background:rgba(255,255,255,.1);border-radius:16px;padding:12px 18px;min-width:130px}
+.stat b{display:block;font:400 34px/1 "Lilita One",sans-serif;color:var(--sun)}
+.stat span{font-size:14px;color:#f3cbd8}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px}
+.board{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px}
+.bars{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.bars li{display:grid;gap:5px}
+.bars .lab{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.bars .lab span:first-child{overflow-wrap:anywhere}.bars .lab span:last-child{white-space:nowrap;font-weight:800}
+.track{height:22px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.fill{height:100%;border-radius:99px;min-width:22px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.lead1{display:inline-block;margin-left:8px;font-size:12px;font-weight:800;background:var(--sun);color:#3a1a00;border-radius:99px;padding:1px 9px;vertical-align:middle}
+.bempty{color:#f3cbd8;margin:14px 0 0}
+@media(max-width:900px){.boards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band score" id="marcador"><div class="wrap">
+  <h2>El marcador del grupo</h2>
+  <p class="lead">Así van los votos hasta ahora. Se actualiza solo cuando alguien vota.</p>
+  <div class="stats">
+    <div class="stat"><b id="sPeople">0</b><span>personas participando</span></div>
+    <div class="stat"><b id="sIdeas">0</b><span>ideas en el buzón</span></div>
+    <div class="stat"><b id="sVotes">0</b><span>me gusta y votos de casa</span></div>
+    <div class="stat"><b id="sNo">0</b><span>no me gusta</span></div>
+    <div class="stat"><b id="sComments">0</b><span>comentarios</span></div>
+  </div>
+  <div class="boards">
+    <div class="board"><h3>La casa favorita</h3><ul class="bars" id="bHomes"></ul></div>
+    <div class="board"><h3>Las ideas que van ganando</h3><ul class="bars" id="bIdeas"></ul></div>
+  </div>
+</div></section>
+
+<style>
+.adm{border-top:4px solid var(--sun)}
+.uact{display:flex;flex-wrap:wrap;gap:8px}
+.uact button{min-height:44px;border-radius:10px;border:1px solid var(--wine);background:transparent;color:var(--wine);font-weight:800;padding:0 12px;cursor:pointer}
+.uact .danger{background:var(--wine);color:#fff}
+</style>
+<section class="band adm" id="admin" hidden><div class="wrap">
+  <h2>Panel del admin</h2>
+  <p class="lead">Solo lo ves tú. Suspender impide entrar y hace que sus votos dejen de contar; dar de baja borra la cuenta con sus ideas, comentarios y votos.</p>
+  <table class="stack" style="margin-top:20px"><thead><tr><th>Apodo</th><th>Estado</th><th>Aporte</th><th>Acciones</th></tr></thead><tbody id="uRows"></tbody></table>
+  <p class="note" id="uEmpty" hidden>Todavía nadie creó una cuenta.</p>
+</div></section>
+</main>
+
+<style>
+.acct{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:10px;background:var(--wineD);color:#fff4f7;border-radius:99px;padding:6px 6px 6px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-weight:700;font-size:14.5px;max-width:calc(100vw - 32px)}
+.acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct button{min-height:40px;border-radius:99px;border:0;background:var(--sun);color:#3a1a00;font-weight:800;padding:0 16px;cursor:pointer;white-space:nowrap}
+.acct:has(> button:only-child){padding-left:6px}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(420px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(30,8,18,.55)}
+.dform{padding:24px;display:grid;gap:10px}
+.dform label{font-weight:800}
+.dform input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:46px}
+.dform .row2{display:flex;gap:8px;flex-wrap:wrap}
+.dform .row2 button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
+.derr{color:var(--wine);font-weight:700;min-height:1.4em;margin:0}
+.rules{background:color-mix(in srgb,var(--sun) 14%,var(--bg));border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:14.5px}
+.cdel{border:0;background:transparent;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:13px;font-weight:700;margin-left:6px;min-height:32px}
+</style>
+<div class="acct" id="acct" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dTitle">
+  <form class="dform" id="dForm">
+    <h3 id="dTitle">Entrar</h3>
+    <label for="dName">Apodo</label><input id="dName" maxlength="24" autocomplete="username" required>
+    <label for="dPass">Clave</label><input id="dPass" type="password" maxlength="64" autocomplete="current-password" required>
+    <div id="dPass2Wrap" hidden style="display:grid;gap:10px"><label for="dPass2">Repite la clave</label><input id="dPass2" type="password" maxlength="64" autocomplete="new-password"></div>
+    <p class="note" style="margin:0">Sin correo ni datos personales. Usa una clave sencilla que no uses en otro lado.</p>
+    <p class="derr" id="dErr" aria-live="polite"></p>
+    <button class="btn" type="submit" id="dSubmit" style="background:var(--wine);color:#fff;margin-top:0">Entrar</button>
+    <div class="row2"><button type="button" id="dSwitch">Soy nuevo: crear cuenta</button><button type="button" id="dCancel">Cerrar</button></div>
+  </form>
+</dialog>
+
+<footer class="band" style="background:var(--bg);color:var(--soft);font-size:14px;border-top:1px solid var(--line)"><div class="wrap">
+  <p style="margin:0">Referencias: feriados 2027 (carnaval lunes 8 y martes 9), programas del Carnaval Chapaco 2025–2026 (El País Tarija, eju.tv), horarios de buses (Busbud, CheckMyBus), tipo de cambio (BCB), precios de carne (La Voz de Tarija), bodegas, bares y excursiones (Lonely Planet, Civitatis, Trip.com). Las horas de los eventos de 2027 se confirman cuando la Alcaldía publique el programa oficial. Todos los precios son tentativos.</p>
+</div></footer>
+
+<script>
+{
+const HOMES=[
+ {id:"duplex",name:"Departamento dúplex para 12 personas",usd:303,cap:12,url:"https://www.airbnb.com.bo/rooms/1651079743006794914?check_in=2027-02-06&check_out=2027-02-08",meta:"Apartamento céntrico · hasta 12 huéspedes · a pasos de la Plaza Luis de Fuentes · parrilla en comedor exterior · aún sin reseñas",warn:"El anuncio indica 1 dormitorio, 1 cama y 1 baño: hay que preguntar al anfitrión cómo duermen 12.",badge:"Mejor ubicación",taxi:15,
+  dist:[["Plaza (Lunes de Barras)","3–5 min a pie"],["Mercado Central","~5 min a pie"],["Terminal de buses","~20 min en taxi"],["Salida al Valle / San Lorenzo","~35 / ~30 min en van"]]},
+ {id:"amplia",name:"Casa amplia, ideal para familias o grupos",usd:201,was:208,cap:13,url:"https://www.airbnb.com.bo/rooms/1594606440797825495?check_in=2027-02-06&check_out=2027-02-08",meta:"Casa · hasta 13 huéspedes · 6 dormitorios, 9 camas (con sofá cama), 4 baños · parrilla en el patio · ★ 5.0 (6 reseñas) · al noreste del centro",badge:"Mejor precio",taxi:50,
+  dist:[["Plaza (Lunes de Barras)","~10 min en taxi · ~25 a pie"],["Mercado Central","~10 min en taxi"],["Terminal de buses","~20 min en taxi"],["Salida al Valle / San Lorenzo","~40 / ~25 min en van"]]},
+ {id:"esquina",name:"La Pequeña Casa en la Esquina",usd:229,cap:13,url:"https://www.airbnb.com.bo/rooms/1337949922707159047?check_in=2027-02-06&check_out=2027-02-08",meta:"Casa · hasta 13 huéspedes · 7 camas · patio con parrilla y jacuzzi · ★ 5.0 (9 reseñas), Favorito entre huéspedes · barrio Juan XXIII, al sureste",badge:"Favorito",taxi:45,
+  dist:[["Plaza (Lunes de Barras)","~8 min en taxi · ~20 a pie"],["Mercado Central","~8 min en taxi"],["Terminal de buses","~12 min en taxi"],["Salida al Valle / San Lorenzo","~35 / ~35 min en van"]]}];
+const RATE=12;
+const DEF=[
+ ["bus","Bus cama La Paz ⇄ Tarija","Ida y vuelta, 2 tramos de ≈ Bs 500",1000],
+ ["vino","Ruta del Vino","Van + catas en 2 bodegas",180],
+ ["casavieja","Almuerzo en La Casa Vieja","Con vino patero",130],
+ ["sanlo","San Lorenzo y Coimata","Van medio día + antojos",80],
+ ["cangrejos","Cangrejos en Tomatitas","Almuerzo con bebidas",110],
+ ["comidas","Otras comidas","Mercado, saice, desayunos, cena del domingo",170],
+ ["kit","Kit carnavalero","Espuma, globos, pistola de agua",60],
+ ["fiesta","Bares y boliches","Entradas y tragos",250]];
+const GRILL=[
+ ["carne","Carne de res para asado","kg",.4,85],
+ ["chorizo","Chorizo","kg",.2,50],
+ ["carbon","Carbón","bolsa",.2,35],
+ ["guarn","Pan, ensaladas, papas y llajua","porción",1,12],
+ ["cerveza","Cerveza","litro",2,22],
+ ["vino","Vino tarijeño","botella",.3,70],
+ ["singani","Singani para chuflay","botella",.15,90],
+ ["gaseosa","Ginger ale, gaseosas y hielo","litro",1,12],
+ ["desech","Platos, vasos y servilletas","kit",1,5]];
+const WL=document.getElementById("wlLink").href;
+const $=s=>document.querySelector(s);
+const fmt=n=>"Bs "+Math.round(n).toLocaleString("es-BO");
+const DEFST=()=>({home:"duplex",ppl:10,v:{},g:{}});
+let st=DEFST();
+try{const s=JSON.parse(localStorage.getItem("tarija27d")||"null");if(s&&typeof s==="object")st=Object.assign(st,s);if(!st.g)st.g={};if(!st.v)st.v={}}catch(e){}
+const save=()=>{try{localStorage.setItem("tarija27d",JSON.stringify(st))}catch(e){}};
+const val=k=>{const d=DEF.find(x=>x[0]===k);const v=st.v[k];return Number.isFinite(v)?v:d[3]};
+const gv=(k,i)=>{const o=st.g[k];const d=GRILL.find(x=>x[0]===k);return o&&Number.isFinite(o[i])?o[i]:d[i===0?3:4]};
+const homePP=h=>h.usd*RATE/st.ppl;
+const grillPP=()=>GRILL.reduce((a,d)=>a+gv(d[0],0)*gv(d[0],1),0);
+const q=n=>(Math.round(n*10)/10).toLocaleString("es-BO");
+const curHome=()=>HOMES.find(x=>x.id===st.home)||HOMES[0];
+
+/* ---------- datos del servidor (API en /api/app) ---------- */
+const S={me:null,ideas:[],homes:{counts:{},mine:null},stats:{people:0},users:null,ready:false,busy:false,open:new Set(),drafts:{},confirm:null};
+const canPart=()=>!!(S.me&&S.me.role==="user");
+const isAdmin=()=>!!(S.me&&S.me.role==="admin");
+const homeCounts=()=>S.homes.counts||{};
+const myHome=()=>S.homes.mine||null;
+
+function renderHomes(){
+  const c=homeCounts(),mine=myHome(),dis=isAdmin();
+  $("#homes").innerHTML=HOMES.map(h=>`<div class="home${st.home===h.id?" on":""}">
+    <span class="badge">${h.badge}</span><h3>${h.name}</h3><span class="meta">${h.meta}</span>
+    <span class="meta">${h.was?`<s>$${h.was}</s> `:""}<strong>$${h.usd} USD</strong> por 2 noches · ${fmt(h.usd*RATE)} en total (tentativo)</span>
+    <span class="pp">${fmt(homePP(h))} <small>por persona si vamos ${st.ppl}</small></span>
+    ${h.warn?`<span class="meta" style="color:var(--wine);font-weight:700">${h.warn}</span>`:""}
+    ${st.ppl>h.cap?`<span class="meta" style="color:var(--wine);font-weight:700">Para ${st.ppl} personas no alcanza: capacidad ${h.cap}</span>`:""}
+    <ul class="dist">${h.dist.map(d=>`<li><span>${d[0]}</span><span>${d[1]}</span></li>`).join("")}<li><span>Taxis extra del fin de semana</span><span>≈ ${fmt(h.taxi)} c/u</span></li></ul>
+    <div class="hvote">
+      <button class="hbtn v" type="button" data-hv="${h.id}" aria-pressed="${mine===h.id}" ${dis?"disabled":""}>${mine===h.id?"Tu voto ✓":"Votar por esta casa"} · ${c[h.id]||0}</button>
+      <button class="hbtn s" type="button" data-id="${h.id}" aria-pressed="${st.home===h.id}">${st.home===h.id?"Usada en el cálculo":"Usar en el cálculo"}</button>
+      <a class="hbtn s" href="${h.url||WL}">Ver en Airbnb</a>
+    </div></div>`).join("");
+}
+function renderItems(){
+  $("#items").innerHTML=DEF.map(d=>`<tr><td><strong>${d[1]}</strong></td><td>${d[2]}</td><td class="n"><input type="number" min="0" step="10" inputmode="numeric" id="i-${d[0]}" data-k="${d[0]}" value="${val(d[0])}" aria-label="${d[1]} en bolivianos"></td></tr>`).join("")
+   +`<tr><td><strong>Parrillada en la casa</strong></td><td><a href="#parrilla">Según la lista de compras</a></td><td class="n" id="gRow"></td></tr>`
+   +`<tr><td><strong>Taxis en la ciudad</strong></td><td id="tName"></td><td class="n" id="tPP"></td></tr>`
+   +`<tr><td><strong>Alojamiento</strong></td><td id="hName"></td><td class="n" id="hPP"></td></tr>`;
+}
+function renderGrill(){
+  $("#gItems").innerHTML=GRILL.map(d=>`<tr><td><strong>${d[1]}</strong></td>
+    <td class="n"><input type="number" min="0" step="0.05" inputmode="decimal" id="g0-${d[0]}" data-k="${d[0]}" data-i="0" value="${gv(d[0],0)}" aria-label="${d[1]}, ${d[2]} por persona"><span class="unit">${d[2]}</span></td>
+    <td class="n"><input type="number" min="0" step="1" inputmode="decimal" id="g1-${d[0]}" data-k="${d[0]}" data-i="1" value="${gv(d[0],1)}" aria-label="${d[1]}, precio por ${d[2]} en bolivianos"></td>
+    <td class="n" id="gq-${d[0]}"></td></tr>`).join("");
+}
+function total(){
+  const h=curHome(),gp=grillPP(),taxi=h.taxi+10;
+  for(const d of GRILL){const n=gv(d[0],0)*st.ppl;$("#gq-"+d[0]).textContent=q(n)+" "+d[2]+(n>1&&d[2]!=="kg"?"s":"")+" · "+fmt(n*gv(d[0],1))}
+  $("#gPP").textContent=fmt(gp);$("#gTot").textContent=fmt(gp*st.ppl);$("#gRow").textContent=fmt(gp);
+  $("#tName").textContent="Terminal ida y vuelta + traslados desde la casa elegida";$("#tPP").textContent=fmt(taxi);
+  const t=DEF.reduce((a,d)=>a+val(d[0]),0)+gp+taxi+homePP(h);
+  $("#hName").textContent=h.name+" (2 noches)";$("#hPP").textContent=fmt(homePP(h));
+  $("#tot").textContent=fmt(t);$("#totH").textContent=fmt(homePP(h));
+  $("#fTotal").textContent="~"+fmt(Math.round(t/50)*50);
+  $("#pplV").textContent=st.ppl;$("#ppl").value=st.ppl;
+  $("#cap").textContent=st.ppl>h.cap?`La casa elegida es para ${h.cap}: habría que buscar otra o sumar una segunda.`:"";
+  return {t,h,gp};
+}
+function calcAll(){renderHomes();total();save()}
+renderItems();renderGrill();calcAll();
+
+$("#homes").addEventListener("click",async e=>{
+  const s=e.target.closest("button[data-id]");if(s){st.home=s.dataset.id;calcAll();return}
+  const v=e.target.closest("button[data-hv]");if(!v||v.disabled)return;
+  if(!S.me){openLogin("login");return}
+  const id=v.dataset.hv;run(()=>api("home.vote",{home:myHome()===id?null:id}))});
+$("#items").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const n=parseFloat(e.target.value);st.v[k]=Number.isFinite(n)&&n>=0?n:0;total();save()});
+$("#gItems").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.dataset.i;const n=parseFloat(e.target.value);const o=st.g[k]||[gv(k,0),gv(k,1)];o[i]=Number.isFinite(n)&&n>=0?n:0;st.g[k]=o;total();save()});
+$("#ppl").addEventListener("input",e=>{st.ppl=+e.target.value;calcAll()});
+$("#reset").addEventListener("click",()=>{st=DEFST();renderItems();renderGrill();calcAll();$("#msg").textContent="Valores sugeridos restaurados"});
+$("#copy").addEventListener("click",async()=>{
+  const {t,h,gp}=total();
+  const txt=`🎉 CARNAVAL EN TARIJA 2027 🍷 ¡Invitación abierta!
+Vie 5 feb · Bus cama La Paz → Tarija (noche)
+Sáb 6 · Mercado Central, Ruta del Vino con almuerzo de vino patero en La Casa Vieja y parrillada en la casa con chuflay
+Dom 7 · San Lorenzo, Coimata, cangrejos en Tomatitas, GRAN CORSO chapaco y after
+Lun 8 · Lunes de Barras (mojazón en la plaza) y bus de vuelta
+Mar 9 · Llegada a La Paz (feriado)
+🏠 Opción de casa: ${h.name}
+🔥 Parrillada: ${fmt(gp)} c/u · 💰 Total tentativo: ${fmt(t)} c/u si vamos ${st.ppl}
+Vota la casa y propón ideas en la página. ¿Quién se anima? 🙌`;
+  try{await navigator.clipboard.writeText(txt);$("#msg").textContent="Invitación copiada, pégala en el grupo"}catch(e){$("#msg").textContent="No se pudo copiar en este visor"}
+});
+
+/* ---------- buzón de ideas, cuentas y moderación ---------- */
+const stat=t=>{$("#istat").textContent=t};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+async function api(action,body){
+  const r=await fetch("/api/app",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({action},body||{}))});
+  let j={};try{j=await r.json()}catch(e){}
+  if(j.state)apply(j.state);
+  if(!r.ok)throw new Error(j.error||"No se pudo completar, intenta de nuevo.");
+  return j;
+}
+async function load(){
+  try{const r=await fetch("/api/app?action=state",{credentials:"same-origin"});const j=await r.json();if(!r.ok)throw new Error(j.error||"");apply(j.state)}
+  catch(e){stat(e.message||"No se pudo cargar el buzón; revisa tu conexión.")}
+}
+function apply(s){S.me=s.me;S.ideas=s.ideas||[];S.homes=s.homes||{counts:{},mine:null};S.stats=s.stats||{people:0};S.users=s.users||null;S.adminConfigured=s.adminConfigured;S.ready=true;renderAll()}
+async function run(fn){if(S.busy)return;S.busy=true;try{await fn()}catch(e){stat(e.message)}finally{S.busy=false}}
+
+function renderAcct(){
+  const a=$("#acct");a.textContent="";
+  if(S.me){a.append(el("span",null,(isAdmin()?"Admin: ":"Hola, ")+S.me.name));const b=el("button",null,"Salir");b.type="button";b.dataset.out="1";a.append(b)}
+  else{const b=el("button",null,"Entrar para votar");b.type="button";b.dataset.login="1";a.append(b)}
+  const msg=!S.ready?"Cargando ideas…":isAdmin()?"Estás como admin: puedes quitar ideas o comentarios y suspender cuentas; no votas.":S.me?"Todo se guarda para el grupo y se actualiza solo cada pocos segundos.":"Puedes ver todo; entra con tu apodo para proponer, votar y comentar.";
+  stat(msg);
+  $("#isend").textContent=S.me?"Proponer idea":"Entrar para proponer";
+  $("#ititle").disabled=$("#idesc").disabled=isAdmin();$("#ifotoWrap").hidden=isAdmin();
+}
+function renderIdeas(){
+  const ul=$("#ilist"),ae=document.activeElement,focusKey=ae&&ae.dataset&&ae.dataset.cin;
+  ul.textContent="";$("#iempty").hidden=S.ideas.length>0||!S.ready;
+  for(const it of S.ideas){
+    const li=el("li");
+    const b=el("button","vote");b.type="button";b.dataset.up=it.id;b.setAttribute("aria-pressed",it.myVote===1);b.disabled=isAdmin();
+    b.append(el("b",null,it.up),el("small",null,it.myVote===1?"te gusta":"me gusta"));b.setAttribute("aria-label","Me gusta: "+it.ti);
+    const box=el("div");box.append(el("p","ititle",it.ti));if(it.de)box.append(el("p","idesc",it.de));box.append(el("span","iby",it.mine?"Tu idea":it.by));
+    if(typeof it.img==="string"&&/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(it.img)){const im=el("img","iimg");im.loading="lazy";im.alt="Foto: "+it.ti;im.src=it.img;box.append(im)}
+    const nb=el("button","nope",`No me gusta · ${it.down}`);nb.type="button";nb.dataset.down=it.id;nb.setAttribute("aria-pressed",it.myVote===-1);nb.disabled=isAdmin();box.append(nb);
+    const det=el("details","com");det.dataset.key=it.id;if(S.open.has(it.id))det.open=true;
+    det.append(el("summary",null,it.comments.length?`Comentarios (${it.comments.length})`:"Comentar"));
+    if(it.comments.length){const cl=el("ul","clist");for(const c of it.comments){const ci=el("li",null,c.t);ci.prepend(el("span","cby",c.mine?"Tú":c.by));
+      if(c.mine||isAdmin()){const x=el("button","cdel","Quitar");x.type="button";x.dataset.cdel=c.id;ci.append(x)}cl.append(ci)}det.append(cl)}
+    if(canPart()){const f=el("form","cform");f.dataset.on=it.id;const inp=el("input");inp.maxLength=240;inp.placeholder="Escribe un comentario";inp.dataset.cin=it.id;inp.setAttribute("aria-label","Comentario sobre "+it.ti);inp.value=S.drafts[it.id]||"";const sb=el("button",null,"Enviar");sb.type="submit";f.append(inp,sb);det.append(f)}
+    else if(!S.me){const p=el("p","iby","Entra para comentar.");det.append(p)}
+    box.append(det);li.append(b,box);
+    if(it.mine||isAdmin()){const d=el("button","idel",S.confirm==="i:"+it.id?"¿Seguro?":"Quitar");d.type="button";d.dataset.del=it.id;li.append(d)}
+    ul.append(li);
+  }
+  if(focusKey){const inp=[...ul.querySelectorAll("input[data-cin]")].find(x=>x.dataset.cin===focusKey);if(inp){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}}
+}
+const COLORS=["#f6b400","#ff5c8a","#57c06a","#8fd3ff","#ff9a3d","#c59bff"];
+function bars(ulSel,rows,emptyTxt){
+  const ul=$(ulSel);ul.textContent="";
+  if(!rows.length){ul.append(el("li","bempty",emptyTxt));return}
+  const max=Math.max(1,...rows.map(r=>r.n));
+  rows.forEach((r,i)=>{const li=el("li"),lab=el("div","lab"),a=el("span",null,r.label);
+    if(i===0&&r.n>0&&(rows.length===1||rows[1].n<r.n))a.append(el("span","lead1","va ganando"));
+    lab.append(a,el("span",null,r.n+(r.n===1?" voto":" votos")+(r.d?` · ${r.d} no`:"")));
+    const tr=el("div","track"),f=el("div","fill");f.style.width=(r.n/max*100)+"%";f.style.background=COLORS[i%COLORS.length];tr.append(f);li.append(lab,tr);ul.append(li)});
+}
+function renderScore(){
+  const hc=homeCounts();
+  $("#sPeople").textContent=S.stats.people||0;$("#sIdeas").textContent=S.ideas.length;
+  $("#sVotes").textContent=S.ideas.reduce((a,x)=>a+x.up,0)+Object.values(hc).reduce((a,x)=>a+x,0);
+  $("#sNo").textContent=S.ideas.reduce((a,x)=>a+x.down,0);
+  $("#sComments").textContent=S.ideas.reduce((a,x)=>a+x.comments.length,0);
+  bars("#bHomes",HOMES.map(h=>({label:h.name,n:hc[h.id]||0})).sort((a,b)=>b.n-a.n),"");
+  bars("#bIdeas",S.ideas.slice(0,6).map(x=>({label:x.ti,n:x.up,d:x.down})),"Aún no hay ideas: ¡propón la primera!");
+}
+function renderAdmin(){
+  const sec=$("#admin");sec.hidden=!isAdmin();if(!isAdmin())return;
+  const tb=$("#uRows");tb.textContent="";const us=S.users||[];
+  $("#uEmpty").hidden=us.length>0;
+  for(const u of us){
+    const tr=el("tr");
+    const st=el("td",null,u.banned?"Suspendida":"Activa");st.dataset.l="Estado";
+    const n=el("td");n.dataset.l="Apodo";n.append(el("strong",null,u.name));
+    const a=el("td",null,`${u.ideas} ideas · ${u.comments} comentarios`);a.dataset.l="Aporte";
+    const acts=el("td","uact");acts.dataset.l="Acciones";
+    const b1=el("button",null,u.banned?"Quitar suspensión":"Suspender");b1.type="button";b1.dataset.ban=u.key;b1.dataset.v=u.banned?"0":"1";
+    const b2=el("button","danger",S.confirm==="u:"+u.key?"¿Seguro? Se borra todo lo suyo":"Dar de baja");b2.type="button";b2.dataset.rm=u.key;
+    acts.append(b1,b2);tr.append(n,st,a,acts);tb.append(tr);
+  }
+}
+function renderAll(){renderAcct();renderIdeas();renderScore();renderHomes();renderAdmin()}
+
+/* acciones */
+function resizeImage(file){return new Promise((ok,bad)=>{
+  if(!file||!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){bad(new Error("Elige una foto en JPG, PNG, WEBP o GIF."));return}
+  if(file.size>15*1024*1024){bad(new Error("La foto pesa demasiado (máximo 15 MB)."));return}
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    c.toBlob(b=>b?ok(b):bad(new Error("No se pudo preparar la foto.")),"image/jpeg",.82)};
+  img.onerror=()=>{URL.revokeObjectURL(url);bad(new Error("No se pudo leer la foto."))};img.src=url})}
+let fotoFile=null;
+$("#ifoto").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];fotoFile=f||null;
+  const p=$("#iprev");if(!f){p.hidden=true;return}const u=URL.createObjectURL(f);$("#iprevImg").src=u;p.hidden=false});
+$("#iprevX").addEventListener("click",()=>{fotoFile=null;$("#ifoto").value="";$("#iprev").hidden=true});
+
+const dlg=$("#dlg");let dlgMode="login";
+function openLogin(mode){dlgMode=mode||"login";$("#dErr").textContent="";$("#dPass2Wrap").hidden=dlgMode!=="register";
+  $("#dTitle").textContent=dlgMode==="register"?"Crear cuenta":"Entrar";$("#dSubmit").textContent=dlgMode==="register"?"Crear cuenta y entrar":"Entrar";
+  $("#dSwitch").textContent=dlgMode==="register"?"Ya tengo cuenta":"Soy nuevo: crear cuenta";
+  if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");$("#dName").focus()}
+function closeLogin(){if(typeof dlg.close==="function")dlg.close();else dlg.removeAttribute("open")}
+$("#dSwitch").addEventListener("click",()=>openLogin(dlgMode==="register"?"login":"register"));
+$("#dCancel").addEventListener("click",closeLogin);
+$("#dForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#dName").value.trim(),pass=$("#dPass").value;
+  if(dlgMode==="register"&&pass!==$("#dPass2").value){$("#dErr").textContent="Las claves no coinciden.";return}
+  $("#dSubmit").disabled=true;
+  try{await api(dlgMode,{name,pass});$("#dPass").value=$("#dPass2").value="";closeLogin()}catch(err){$("#dErr").textContent=err.message}
+  $("#dSubmit").disabled=false});
+$("#acct").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.login)openLogin("login");else if(b.dataset.out)run(()=>api("logout"))});
+
+$("#iform").addEventListener("submit",e=>{e.preventDefault();if(!S.me){openLogin("login");return}if(isAdmin())return;
+  const ti=$("#ititle").value.trim(),de=$("#idesc").value.trim();if(!ti){$("#ititle").focus();return}
+  run(async()=>{let img="";
+    if(fotoFile){stat("Preparando la foto…");const blob=await resizeImage(fotoFile);img=await new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>bad(new Error("No se pudo leer la foto."));r.readAsDataURL(blob)})}
+    await api("idea.add",{ti,de,img});$("#ititle").value="";$("#idesc").value="";fotoFile=null;$("#ifoto").value="";$("#iprev").hidden=true})});
+$("#ilist").addEventListener("click",e=>{
+  const up=e.target.closest("[data-up]"),dn=e.target.closest("[data-down]"),del=e.target.closest("[data-del]"),cd=e.target.closest("[data-cdel]");
+  if((up||dn)&&!S.me){openLogin("login");return}
+  if(up&&!up.disabled){const it=S.ideas.find(x=>x.id===up.dataset.up);run(()=>api("vote",{id:up.dataset.up,value:it&&it.myVote===1?0:1}))}
+  else if(dn&&!dn.disabled){const it=S.ideas.find(x=>x.id===dn.dataset.down);run(()=>api("vote",{id:dn.dataset.down,value:it&&it.myVote===-1?0:-1}))}
+  else if(del){const k="i:"+del.dataset.del;if(S.confirm!==k){S.confirm=k;renderIdeas();return}S.confirm=null;run(()=>api("idea.del",{id:del.dataset.del}))}
+  else if(cd)run(()=>api("comment.del",{id:cd.dataset.cdel}));
+});
+$("#ilist").addEventListener("toggle",e=>{const d=e.target;if(d.tagName!=="DETAILS")return;d.open?S.open.add(d.dataset.key):S.open.delete(d.dataset.key)},true);
+$("#ilist").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.cin;if(k)S.drafts[k]=e.target.value});
+$("#ilist").addEventListener("submit",e=>{e.preventDefault();const f=e.target.closest(".cform");if(!f)return;
+  const on=f.dataset.on,t=(S.drafts[on]||"").trim();if(!t)return;
+  run(async()=>{S.drafts[on]="";await api("comment.add",{id:on,t})})});
+$("#uRows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ban)run(()=>api("admin.ban",{user:b.dataset.ban,banned:b.dataset.v==="1"}));
+  else if(b.dataset.rm){const k="u:"+b.dataset.rm;if(S.confirm!==k){S.confirm=k;renderAdmin();return}S.confirm=null;run(()=>api("admin.remove",{user:b.dataset.rm}))}});
+
+renderAll();load();
+setInterval(()=>{if(!document.hidden&&!S.busy&&!(dlg.open))load()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+
+function countdown(){
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const d=Math.round((new Date(2027,1,5)-today)/864e5);
+  $("#days").textContent=d>0?d:(d===0?"¡Hoy!":"🎉");$("#daysLbl").textContent=d>0?(d===1?"día":"días"):"¡Buen viaje!";
+}
+countdown();setInterval(countdown,60000);
+
+const g=$("#confetti"),cols=["#f6b400","#ff5c8a","#57c06a","#ffffff","#8fd3ff"];let c="";
+for(let i=0;i<46;i++){const x=(i*263)%1200,y=(i*97)%240,r=(i*37)%180,dur=7+(i%6)*1.7,del=-(i%9)*1.3;
+  c+=`<g class="conf" style="animation-duration:${dur}s;animation-delay:${del}s"><rect x="${x}" y="${y-60}" width="${6+i%5}" height="${10+i%4}" rx="2" fill="${cols[i%5]}" transform="rotate(${r} ${x} ${y-60})"/></g>`}
+g.innerHTML=c;
+}
+</script>
+</body>
+</html>

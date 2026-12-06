@@ -1,0 +1,15 @@
+{
+  "name": "carnaval-tarija-2027",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.35.0",
+    "@vercel/blob": "^2.9.0"
+  }
+}

@@ -26,8 +26,10 @@ h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:22px}
 button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
 .price{display:inline-block;font-weight:800;font-size:13.5px;color:var(--alb)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:7.5em;text-align:start!important;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;color:var(--soft);font-size:13px}.stack td:empty{display:none}.stack td input{width:7em}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
@@ -323,6 +325,7 @@ td .unit{color:var(--soft);font-size:13px;margin-left:6px;white-space:nowrap}
 .home .pp small{font:700 13.5px "Nunito Sans",sans-serif;color:var(--soft)}
 .dist{list-style:none;margin:8px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);display:grid;gap:5px;font-size:14.5px}
 .dist li{display:flex;justify-content:space-between;gap:10px}.dist li span:last-child{font-weight:800;white-space:nowrap;text-align:right}
+@media(max-width:600px){.dist li{display:grid;gap:0}.dist li span:last-child{white-space:normal;text-align:left}}
 .hvote{margin-top:auto;padding-top:12px;display:grid;gap:8px}
 .hbtn{min-height:46px;border-radius:12px;border:2px solid var(--wine);background:transparent;color:var(--wine);font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 14px;text-decoration:none;text-align:center}
 .hbtn.v[aria-pressed=true]{background:var(--wine);color:#fff}.hbtn:disabled{opacity:.55;cursor:default}
@@ -485,8 +488,19 @@ details.com{margin-top:8px}details.com summary{cursor:pointer;font-weight:800;co
 <style>
 .acct{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:10px;background:var(--wineD);color:#fff4f7;border-radius:99px;padding:6px 6px 6px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-weight:700;font-size:14.5px;max-width:calc(100vw - 32px)}
 .acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct button{min-height:40px;border-radius:99px;border:0;background:var(--sun);color:#3a1a00;font-weight:800;padding:0 16px;cursor:pointer;white-space:nowrap}
-.acct:has(> button:only-child){padding-left:6px}
+.acct button{min-height:44px;border-radius:99px;border:0;background:var(--sun);color:#3a1a00;font-weight:800;padding:0 18px;cursor:pointer;white-space:nowrap}
+.acct button.gh{background:transparent;color:#fff4f7;border:1px solid rgba(255,255,255,.45)}
+.acct.out{padding-left:6px}
+@media(max-width:600px){
+  body{padding-bottom:84px}
+  .acct{left:0;right:0;bottom:0;max-width:none;border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
+  .acct.out{padding-left:12px}
+  .acct span{flex:1;min-width:0}
+  .acct.out button{flex:1}
+  html dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh}
+  .dform{padding:20px 18px calc(20px + env(safe-area-inset-bottom));overflow:auto;max-height:92dvh}
+  .dform .row2{flex-direction:column}
+}
 dialog{border:0;border-radius:20px;padding:0;max-width:min(420px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(30,8,18,.55)}
 .dform{padding:24px;display:grid;gap:10px}
@@ -651,11 +665,12 @@ async function run(fn){if(S.busy)return;S.busy=true;try{await fn()}catch(e){stat
 
 function renderAcct(){
   const a=$("#acct");a.textContent="";
-  if(S.me){a.append(el("span",null,(isAdmin()?"Admin: ":"Hola, ")+S.me.name));const b=el("button",null,"Salir");b.type="button";b.dataset.out="1";a.append(b)}
-  else{const b=el("button",null,"Entrar para votar");b.type="button";b.dataset.login="1";a.append(b)}
+  a.classList.toggle("out",!S.me);
+  if(S.me){a.append(el("span",null,(isAdmin()?"Admin: ":"Hola, ")+S.me.name));const b=el("button","gh","Salir");b.type="button";b.dataset.out="1";a.append(b)}
+  else{const l=el("button","gh","Entrar");l.type="button";l.dataset.login="1";const r=el("button",null,"Crear cuenta");r.type="button";r.dataset.reg="1";a.append(l,r)}
   const msg=!S.ready?"Cargando ideas…":isAdmin()?"Estás como admin: puedes quitar ideas o comentarios y suspender cuentas; no votas.":S.me?"Todo se guarda para el grupo y se actualiza solo cada pocos segundos.":"Puedes ver todo; entra con tu apodo para proponer, votar y comentar.";
   stat(msg);
-  $("#isend").textContent=S.me?"Proponer idea":"Entrar para proponer";
+  $("#isend").textContent=S.me?"Proponer idea":"Entra o crea tu cuenta para proponer";
   $("#ititle").disabled=$("#idesc").disabled=isAdmin();$("#ifotoWrap").hidden=isAdmin();
 }
 function renderIdeas(){
@@ -738,12 +753,13 @@ function openLogin(mode){dlgMode=mode||"login";$("#dErr").textContent="";$("#dPa
 function closeLogin(){if(typeof dlg.close==="function")dlg.close();else dlg.removeAttribute("open")}
 $("#dSwitch").addEventListener("click",()=>openLogin(dlgMode==="register"?"login":"register"));
 $("#dCancel").addEventListener("click",closeLogin);
+dlg.addEventListener("click",e=>{if(e.target===dlg)closeLogin()});
 $("#dForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#dName").value.trim(),pass=$("#dPass").value;
   if(dlgMode==="register"&&pass!==$("#dPass2").value){$("#dErr").textContent="Las claves no coinciden.";return}
   $("#dSubmit").disabled=true;
   try{await api(dlgMode,{name,pass});$("#dPass").value=$("#dPass2").value="";closeLogin()}catch(err){$("#dErr").textContent=err.message}
   $("#dSubmit").disabled=false});
-$("#acct").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.login)openLogin("login");else if(b.dataset.out)run(()=>api("logout"))});
+$("#acct").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.login)openLogin("login");else if(b.dataset.reg)openLogin("register");else if(b.dataset.out)run(()=>api("logout"))});
 
 $("#iform").addEventListener("submit",e=>{e.preventDefault();if(!S.me){openLogin("login");return}if(isAdmin())return;
   const ti=$("#ititle").value.trim(),de=$("#idesc").value.trim();if(!ti){$("#ititle").focus();return}

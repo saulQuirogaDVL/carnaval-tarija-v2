@@ -510,9 +510,13 @@ dialog::backdrop{background:rgba(30,8,18,.55)}
 .dform .row2 button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
 .derr{color:var(--wine);font-weight:700;min-height:1.4em;margin:0}
 .rules{background:color-mix(in srgb,var(--sun) 14%,var(--bg));border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:14.5px}
+.clike{margin-top:6px;min-height:34px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--wine);font-weight:800;font-size:13px;padding:0 12px;cursor:pointer}
+.clike[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}.clike:disabled{opacity:.55;cursor:default}
+.toast{position:fixed;left:12px;right:12px;top:16px;margin-inline:auto;width:fit-content;z-index:40;max-width:520px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:700;font-size:14.5px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 .cdel{border:0;background:transparent;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:13px;font-weight:700;margin-left:6px;min-height:32px}
 </style>
 <div class="acct" id="acct" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dTitle">
   <form class="dform" id="dForm">
     <h3 id="dTitle">Entrar</h3>
@@ -590,7 +594,7 @@ function renderHomes(){
     ${st.ppl>h.cap?`<span class="meta" style="color:var(--wine);font-weight:700">Para ${st.ppl} personas no alcanza: capacidad ${h.cap}</span>`:""}
     <ul class="dist">${h.dist.map(d=>`<li><span>${d[0]}</span><span>${d[1]}</span></li>`).join("")}<li><span>Taxis extra del fin de semana</span><span>≈ ${fmt(h.taxi)} c/u</span></li></ul>
     <div class="hvote">
-      <button class="hbtn v" type="button" data-hv="${h.id}" aria-pressed="${mine===h.id}" ${dis?"disabled":""}>${mine===h.id?"Tu voto ✓":"Votar por esta casa"} · ${c[h.id]||0}</button>
+      <button class="hbtn v" type="button" data-hv="${h.id}" aria-pressed="${mine===h.id}" ${dis?"disabled":""}>${mine===h.id?"Quitar mi voto":mine?"Cambiar mi voto a esta":"Votar por esta casa"} · ${c[h.id]||0}</button>
       <button class="hbtn s" type="button" data-id="${h.id}" aria-pressed="${st.home===h.id}">${st.home===h.id?"Usada en el cálculo":"Usar en el cálculo"}</button>
       <a class="hbtn s" href="${h.url||WL}">Ver en Airbnb</a>
     </div></div>`).join("");
@@ -661,7 +665,8 @@ async function load(){
   catch(e){stat(e.message||"No se pudo cargar el buzón; revisa tu conexión.")}
 }
 function apply(s){S.me=s.me;S.ideas=s.ideas||[];S.homes=s.homes||{counts:{},mine:null};S.stats=s.stats||{people:0};S.users=s.users||null;S.adminConfigured=s.adminConfigured;S.ready=true;renderAll()}
-async function run(fn){if(S.busy)return;S.busy=true;try{await fn()}catch(e){stat(e.message)}finally{S.busy=false}}
+let toastT=0;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},4500)}
+async function run(fn){if(S.busy)return;S.busy=true;try{await fn()}catch(e){toast(e.message)}finally{S.busy=false}}
 
 function renderAcct(){
   const a=$("#acct");a.textContent="";
@@ -686,6 +691,7 @@ function renderIdeas(){
     const det=el("details","com");det.dataset.key=it.id;if(S.open.has(it.id))det.open=true;
     det.append(el("summary",null,it.comments.length?`Comentarios (${it.comments.length})`:"Comentar"));
     if(it.comments.length){const cl=el("ul","clist");for(const c of it.comments){const ci=el("li",null,c.t);ci.prepend(el("span","cby",c.mine?"Tú":c.by));
+      const lk=el("button","clike",`${c.myVote?"Te gusta":"Me gusta"} · ${c.up||0}`);lk.type="button";lk.dataset.clike=c.id;lk.setAttribute("aria-pressed",!!c.myVote);lk.disabled=isAdmin();ci.append(el("br"),lk);
       if(c.mine||isAdmin()){const x=el("button","cdel","Quitar");x.type="button";x.dataset.cdel=c.id;ci.append(x)}cl.append(ci)}det.append(cl)}
     if(canPart()){const f=el("form","cform");f.dataset.on=it.id;const inp=el("input");inp.maxLength=240;inp.placeholder="Escribe un comentario";inp.dataset.cin=it.id;inp.setAttribute("aria-label","Comentario sobre "+it.ti);inp.value=S.drafts[it.id]||"";const sb=el("button",null,"Enviar");sb.type="submit";f.append(inp,sb);det.append(f)}
     else if(!S.me){const p=el("p","iby","Entra para comentar.");det.append(p)}
@@ -767,8 +773,9 @@ $("#iform").addEventListener("submit",e=>{e.preventDefault();if(!S.me){openLogin
     if(fotoFile){stat("Preparando la foto…");const blob=await resizeImage(fotoFile);img=await new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>bad(new Error("No se pudo leer la foto."));r.readAsDataURL(blob)})}
     await api("idea.add",{ti,de,img});$("#ititle").value="";$("#idesc").value="";fotoFile=null;$("#ifoto").value="";$("#iprev").hidden=true})});
 $("#ilist").addEventListener("click",e=>{
-  const up=e.target.closest("[data-up]"),dn=e.target.closest("[data-down]"),del=e.target.closest("[data-del]"),cd=e.target.closest("[data-cdel]");
-  if((up||dn)&&!S.me){openLogin("login");return}
+  const up=e.target.closest("[data-up]"),dn=e.target.closest("[data-down]"),del=e.target.closest("[data-del]"),cd=e.target.closest("[data-cdel]"),cl=e.target.closest("[data-clike]");
+  if((up||dn||cl)&&!S.me){openLogin("login");return}
+  if(cl&&!cl.disabled){const c=S.ideas.flatMap(x=>x.comments).find(x=>x.id===cl.dataset.clike);run(()=>api("comment.vote",{id:cl.dataset.clike,value:c&&c.myVote?0:1}));return}
   if(up&&!up.disabled){const it=S.ideas.find(x=>x.id===up.dataset.up);run(()=>api("vote",{id:up.dataset.up,value:it&&it.myVote===1?0:1}))}
   else if(dn&&!dn.disabled){const it=S.ideas.find(x=>x.id===dn.dataset.down);run(()=>api("vote",{id:dn.dataset.down,value:it&&it.myVote===-1?0:-1}))}
   else if(del){const k="i:"+del.dataset.del;if(S.confirm!==k){S.confirm=k;renderIdeas();return}S.confirm=null;run(()=>api("idea.del",{id:del.dataset.del}))}
@@ -784,7 +791,8 @@ $("#uRows").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   else if(b.dataset.rm){const k="u:"+b.dataset.rm;if(S.confirm!==k){S.confirm=k;renderAdmin();return}S.confirm=null;run(()=>api("admin.remove",{user:b.dataset.rm}))}});
 
 renderAll();load();
-setInterval(()=>{if(!document.hidden&&!S.busy&&!(dlg.open))load()},15000);
+setInterval(()=>{if(!document.hidden&&!S.busy&&!(dlg.open))load()},8000);
+window.addEventListener("focus",()=>{if(!S.busy)load()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 
 function countdown(){

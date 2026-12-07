@@ -3,7 +3,8 @@ import crypto from "node:crypto";
 import { put, del } from "@vercel/blob";
 import { store, parse, usingMemory } from "../lib/store.js";
 
-const hasBlob = !!process.env.BLOB_READ_WRITE_TOKEN;
+// Vercel conecta Blob con BLOB_STORE_ID (credenciales automáticas) o con BLOB_READ_WRITE_TOKEN.
+const hasBlob = !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 // Guarda una foto (data URL ya reducida en el navegador). En local sin Blob, se queda como data URL.
 async function saveImage(dataUrl, ideaId) {
   if (!dataUrl) return "";
@@ -102,8 +103,8 @@ async function whoAmI(req) {
 
 // ---------- estado que ve la página ----------
 async function buildState(me) {
-  const [ideasH, comH, votesH, hvH, usersH] = await Promise.all(
-    ["ideas", "comments", "votes", "hvotes", "users"].map((k) => store.hgetall(k))
+  const [ideasH, comH, votesH, hvH, usersH, cvH] = await Promise.all(
+    ["ideas", "comments", "votes", "hvotes", "users", "cvotes"].map((k) => store.hgetall(k))
   );
   const users = {};
   for (const [k, v] of Object.entries(usersH)) { const u = parse(v); if (u) users[k] = u; }
@@ -119,11 +120,18 @@ async function buildState(me) {
     else if (String(v) === "-1") down[ideaId] = (down[ideaId] || 0) + 1;
     if (me && uk === me.key) mine[ideaId] = Number(v);
   }
+  const cUp = {}, cMine = {};
+  for (const f of Object.keys(cvH)) {
+    const [cid, uk] = f.split("|");
+    if (!active(uk)) continue;
+    people.add(uk); cUp[cid] = (cUp[cid] || 0) + 1;
+    if (me && uk === me.key) cMine[cid] = 1;
+  }
   const comments = {};
   for (const v of Object.values(comH)) {
     const c = parse(v); if (!c) continue;
     if (c.by !== "plan") people.add(c.by);
-    (comments[c.idea] = comments[c.idea] || []).push({ id: c.id, t: c.t, by: label(c.by), mine: !!me && c.by === me.key, ts: c.ts });
+    (comments[c.idea] = comments[c.idea] || []).push({ id: c.id, t: c.t, by: label(c.by), mine: !!me && c.by === me.key, ts: c.ts, up: cUp[c.id] || 0, myVote: cMine[c.id] || 0 });
   }
   const ideas = [];
   for (const v of Object.values(ideasH)) {
@@ -159,18 +167,26 @@ async function buildState(me) {
 }
 
 // ---------- borrar en cascada ----------
+async function deleteComments(ids) {
+  if (!ids.length) return;
+  const set = new Set(ids), cvH = await store.hgetall("cvotes");
+  await store.hdel("comments", ...ids);
+  await store.hdel("cvotes", ...Object.keys(cvH).filter((f) => set.has(f.split("|")[0])));
+}
 async function deleteIdea(ideaId) {
   const [comH, votesH, cur] = await Promise.all([store.hgetall("comments"), store.hgetall("votes"), store.hget("ideas", ideaId)]);
   await dropImage(parse(cur)?.img);
   await store.hdel("ideas", ideaId);
-  await store.hdel("comments", ...Object.entries(comH).filter(([, v]) => parse(v)?.idea === ideaId).map(([f]) => f));
+  await deleteComments(Object.entries(comH).filter(([, v]) => parse(v)?.idea === ideaId).map(([f]) => f));
   await store.hdel("votes", ...Object.keys(votesH).filter((f) => f.startsWith(ideaId + "|")));
 }
 async function removeUser(uk) {
   const [ideasH, comH, votesH] = await Promise.all(["ideas", "comments", "votes"].map((k) => store.hgetall(k)));
   for (const [f, v] of Object.entries(ideasH)) if (parse(v)?.by === uk) await deleteIdea(f);
-  await store.hdel("comments", ...Object.entries(comH).filter(([, v]) => parse(v)?.by === uk).map(([f]) => f));
+  await deleteComments(Object.entries(comH).filter(([, v]) => parse(v)?.by === uk).map(([f]) => f));
   await store.hdel("votes", ...Object.keys(votesH).filter((f) => f.endsWith("|" + uk)));
+  const cvH = await store.hgetall("cvotes");
+  await store.hdel("cvotes", ...Object.keys(cvH).filter((f) => f.endsWith("|" + uk)));
   await store.hdel("hvotes", uk);
   await store.hdel("users", uk);
 }
@@ -229,8 +245,10 @@ async function act(req, res, me, b) {
       needUser();
       const ideaId = String(b.id), v = Number(b.value);
       if (!(await store.hget("ideas", ideaId))) throw new Fail("Esa idea ya no existe.");
-      const f = ideaId + "|" + me.key;
-      if (v === 1 || v === -1) await store.hset("votes", { [f]: String(v) }); else await store.hdel("votes", f);
+      const f = ideaId + "|" + me.key, prev = Number((await store.hget("votes", f)) || 0);
+      const want = v === 1 || v === -1 ? v : 0;
+      if (prev === want) throw new Fail(want ? "Ya habías votado esta idea (quizás desde otro dispositivo). Te muestro tu voto actual." : "Ese voto ya estaba quitado. Te muestro tu voto actual.", 409);
+      if (want) await store.hset("votes", { [f]: String(want) }); else await store.hdel("votes", f);
       return me;
     }
     case "comment.add": {
@@ -248,12 +266,22 @@ async function act(req, res, me, b) {
       const c = parse(await store.hget("comments", String(b.id)));
       if (!c) return me;
       if (!(me?.role === "admin" || (me?.role === "user" && c.by === me.key))) throw new Fail("Solo puedes quitar tus propios comentarios.", 403);
-      await store.hdel("comments", c.id); return me;
+      await deleteComments([c.id]); return me;
+    }
+    case "comment.vote": {
+      needUser();
+      const c = parse(await store.hget("comments", String(b.id)));
+      if (!c) throw new Fail("Ese comentario ya no existe.");
+      const f = c.id + "|" + me.key, prev = !!(await store.hget("cvotes", f)), want = Number(b.value) === 1;
+      if (prev === want) throw new Fail(want ? "Ya te gustaba este comentario (quizás desde otro dispositivo)." : "Ese voto ya estaba quitado.", 409);
+      if (want) await store.hset("cvotes", { [f]: "1" }); else await store.hdel("cvotes", f);
+      return me;
     }
     case "home.vote": {
       needUser();
-      if (b.home && HOMES.includes(b.home)) await store.hset("hvotes", { [me.key]: b.home });
-      else await store.hdel("hvotes", me.key);
+      const prev = (await store.hget("hvotes", me.key)) || null, want = b.home && HOMES.includes(b.home) ? b.home : null;
+      if (prev === want) throw new Fail(want ? "Ya habías votado por esta casa (quizás desde otro dispositivo). Te muestro tu voto actual." : "No tenías voto de casa. Te muestro el estado actual.", 409);
+      if (want) await store.hset("hvotes", { [me.key]: want }); else await store.hdel("hvotes", me.key);
       return me;
     }
     case "admin.ban": {
@@ -274,11 +302,12 @@ async function act(req, res, me, b) {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  let me = null;
   try {
     if (isProd && usingMemory) throw new Fail("Falta conectar la base de datos Upstash Redis al proyecto en Vercel.", 500);
     if (!SECRET) throw new Fail("Falta la variable SESSION_SECRET en Vercel.", 500);
     await seed();
-    let me = await whoAmI(req);
+    me = await whoAmI(req);
     if (req.method === "POST") {
       let b = req.body;
       if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = {}; } }
@@ -288,6 +317,8 @@ export default async function handler(req, res) {
   } catch (e) {
     const code = e instanceof Fail ? e.code : 500;
     if (!(e instanceof Fail)) console.error(e);
-    res.status(code).json({ error: e instanceof Fail ? e.message : "Algo falló en el servidor; intenta de nuevo." });
+    let state;
+    if (code === 409 || code === 403) { try { state = await buildState(me); } catch {} }
+    res.status(code).json({ error: e instanceof Fail ? e.message : "Algo falló en el servidor; intenta de nuevo.", state });
   }
 }
